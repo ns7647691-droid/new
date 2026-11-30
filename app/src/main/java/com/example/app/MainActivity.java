@@ -1,4 +1,4 @@
-package com.example.app;
+package com.blockpuzzle.elite;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
