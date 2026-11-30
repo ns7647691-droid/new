@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'com.example.app'
+    namespace '​com.blockpuzzle.elite'
     compileSdk 35
 
     defaultConfig {
