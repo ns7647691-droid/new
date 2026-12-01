@@ -3,13 +3,13 @@ plugins {
 }
 
 android {
-    namespace '​com.blockpuzzle.elite'
-    compileSdk 35
+    namespace 'com.blockpuzzle.elite'
+    compileSdk 34
 
     defaultConfig {
         applicationId "com.blockpuzzle.elite"
-        minSdk 23
-        targetSdk 35
+        minSdk 21
+        targetSdk 34
         versionCode 1
         versionName "1.0"
     }
@@ -28,10 +28,7 @@ android {
 }
 
 dependencies {
-    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
     implementation 'androidx.appcompat:appcompat:1.7.0'
-    implementation 'androidx.activity:activity:1.9.3'
+    implementation 'com.google.android.material:material:1.12.0'
     implementation 'com.google.android.gms:play-services-ads:23.6.0'
 }
-
-
