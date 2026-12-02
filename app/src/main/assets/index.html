@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#080d20"><title>Block Puzzle Elite Pro</title>
+<meta name="theme-color" content="#080d10"><title>Block Puzzle Elite </title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
-body{min-height:100vh;background:radial-gradient(circle,#14203b,#050714);color:#f8fafc;font-family:system-ui,sans-serif;display:flex;justify-content:center;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{min-height:100vh;background:radial-gradient(circle,#14703b,#051714);color:#f8fafc;font-family:system-ui,sans-serif;display:flex;justify-content:center;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .shell{width:100%;max-width:440px;padding:13px;display:flex;flex-direction:column;gap:13px}
 .header,.hud,.board-wrap,.tray,.panel,.stat{background:#0d1326;border:1px solid #00eaff30;box-shadow:0 6px 18px #0005}
-.header{padding:12px 15px;border-radius:18px;display:flex;justify-content:space-between;align-items:center}
+.header{padding:12px 15px;border-radius:18px;display:flex;justify-content:flex-start;align-items:center}
 .logo{font-weight:950;color:#00eaff;font-size:14px}.right{display:flex;gap:9px;align-items:center}
 .pill{background:#18213b;border-radius:20px;padding:7px 12px;color:#fbbf24;font-weight:900}
 button{border:0;cursor:pointer;color:white;font-weight:900}
@@ -396,7 +396,10 @@ let lastXp=0;function lvl(){return Math.floor(Math.sqrt(data.xp/40))+1}
 /* ===== share / rate / privacy / settings ===== */
 function shareGame(){let t="Play Block Puzzle Ultimate - a fun block puzzle game!";if(window.AndroidAds&&AndroidAds.share){AndroidAds.share(t);return}if(navigator.share){navigator.share({title:"Block Puzzle Ultimate",text:t,url:location.href}).catch(()=>{});return}try{navigator.clipboard.writeText(t+" "+location.href);toast("\ud83d\udccb Link copied!")}catch(e){toast("Share is not available here")}}
 function rateGame(){if(window.AndroidAds&&AndroidAds.rate){AndroidAds.rate();return}toast("\u2b50 Rating opens once the app is on Google Play")}
-function showPrivacy(){showInfo("\ud83d\udd12 Privacy Policy",`<div class="ptxt2"><b>Your data stays on your phone.</b> Your score, coins and settings are saved only on your device.<br><br>The game shows ads through <b>Google AdMob</b>. AdMob may use your device advertising ID to show ads. You can reset or limit it in your phone settings (Ads).<br><br>We do not collect your name, email, location or contacts.<br><br>Questions? Contact the developer from the Google Play page.</div>`)}
+function showPrivacy(){showInfo("\ud83d\udd12 Privacy Policy",`<div class="ptxt2"><b>Your data stays on your phone.</b> Your score, coins and settings are saved only on your device.<br><br>The game shows ads through <b>Google AdMob</b>. AdMob may use your device advertising ID to show ads. You can reset or limit it in your phone settings (Ads).<br><br>We do not collect your name, email, location or contacts.<br><br>Questions? Contact the developer from the Google Play page.<br><br>
+<a href="https://ns7647691-droid.github.io/new/privacy-policy.html" target="_blank">
+  Read Full Privacy Policy
+</a></div>`)}
 function openSettings(){let row=(t,sub,k,fn)=>`<div class="srow"><span>${t}<small>${sub}</small></span><button class="tg ${k?'on':''}" onclick="${fn}">${k?'ON':'OFF'}</button></div>`;
 showInfo("\u2699\ufe0f Settings",
  `<div class="shd">GAME</div>`+
