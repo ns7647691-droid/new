@@ -7,7 +7,7 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.blockpuzzle.elite"
+        applicationId "com.navneet.blockpuzzle.elite"
         minSdk 21
         targetSdk 34
         versionCode 1
