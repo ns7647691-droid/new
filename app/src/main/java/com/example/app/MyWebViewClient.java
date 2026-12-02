@@ -1,4 +1,4 @@
-package com.blockpuzzle.elite;
+package com.blockpuzzle.ultimate;
 
 import android.graphics.Bitmap;
 import android.webkit.WebView;
