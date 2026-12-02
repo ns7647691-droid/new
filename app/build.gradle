@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.blockpuzzle.elite'
+    namespace 'com.blockpuzzle.ultimate'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.blockpuzzle.elite"
+        applicationId "com.blockpuzzle.ultimate"
         minSdk 21
         targetSdk 34
         versionCode 1
