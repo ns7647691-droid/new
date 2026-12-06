@@ -440,7 +440,7 @@ function showPrivacy() {
     "🔒 Privacy Policy",
     `<div class="ptxt2">
       <b>Your data stays on your phone.</b> Your score, coins and settings are saved only on your device.<br><br>
-      The game shows ads through <b>Google AdMob</b>. AdMob may use your device advertising ID to show ads. You can reset or limit it in your phone settings (Ads).<br><br>
+      The game shows ads through <b>Unity Ads</b>. Unity Ads may use your device advertising ID to show ads. You can reset or limit it in your phone settings (Ads).<br><br>
       We do not collect your name, email, location or contacts.<br><br>
       Full online Privacy Policy:<br>
       <a href="${privacyUrl}" target="_blank" rel="noopener noreferrer" onclick="return openPrivacyLink(event, '${privacyUrl}')">${privacyUrl}</a>
@@ -456,7 +456,6 @@ function openPrivacyLink(event, url) {
   }
   return true;
 }
-
 function openSettings(){let row=(t,sub,k,fn)=>`<div class="srow"><span>${t}<small>${sub}</small></span><button class="tg ${k?'on':''}" onclick="${fn}">${k?'ON':'OFF'}</button></div>`;
 showInfo("\u2699\ufe0f Settings",
  `<div class="shd">GAME</div>`+
@@ -497,5 +496,18 @@ function offerRevive(){if(gameOver)return;finish(false,"No valid moves remaining
 document.querySelectorAll(".logo2").forEach(l=>{[["6%","8%","0s"],["88%","20%",".5s"],["12%","60%","1s"],["82%","68%","1.4s"]].forEach(a=>{let i=document.createElement("i");i.className="spkl";i.textContent="✦";i.style.cssText="left:"+a[0]+";top:"+a[1]+";animation-delay:"+a[2];l.appendChild(i)})});
 window.onAdResult=function(ok){if(!adTarget)return;if(ok)claimAd();else{toast("\u26a0\ufe0f Watch the full ad to get the reward");closeAd()}};
 function finish(won,msg){if(gameOver)return;gameOver=true;snapFinish=JSON.parse(JSON.stringify(data));clearSave();clearTimers();cancelDrag();data.played++;let nb=score>data.best&&score>0;data.best=Math.max(data.best,score);if(nb||won)confetti();let xg=Math.round(score/8)+(won?50:0)+10,l0=lvl();data.xp+=xg;let l1=lvl();lastXp=xg;if(l1>l0){let cg=0,gg=0;for(let L=l0+1;L<=l1;L++){cg+=Math.min(100,20+5*L);if(L%5===0)gg+=3}data.coins+=cg;data.gems+=gg;setTimeout(()=>popText("⬆️ LEVEL UP!",LVN[l1-1]+" · +"+cg+" 🪙"+(gg?" +"+gg+" 💎":""),.3),800)}let reward=Math.min(100,Math.max(5,Math.round(score*.05*[.8,1,1.5][data.diff])));data.coins+=reward;addTop();lastGameReward=reward;{let xb=$("x2Btn");xb.style.display="block";xb.textContent="📺 Watch ad: +"+reward+" 🪙 more"}data.ach.first=true;if(score>=100)data.ach.s100=true;if(score>=500)data.ach.s500=true;if(score>=3000)data.ach.s1000=true;if(data.played>=10)data.ach.play10=true;if(won&&mode==="daily"){data.ach.daily=true;updateStreak()}save();sound(won?980:180,"triangle",.2);$("resultTitle").textContent=won?"🎉 VICTORY!":"🏁 GAME OVER";$("resultScore").textContent=score+" Pts";$("resultMsg").textContent=msg+(won&&mode==="daily"?" 🔥 Streak "+data.streak+".":"")+" · +"+lastXp+" XP (+"+reward+" Coins earned 🪙)";{let canRv=!won&&mode!=="time"&&!revived&&/No valid moves/.test(msg);$("rvBtn").style.display=canRv?"block":"none";$("rvGemBtn").style.display=canRv?"block":"none"}$("modal").classList.add("show")}
+"show")}
+window.onRewardEarned = function () {
+  if (adTarget) {
+    claimAd();
+  }
+};
+
+const _origFinish = finish;
+finish = function (won, msg) {
+  _origFinish(won, msg);
+  maybeInter(() => {});
+};
+
 homeUI();
 </script></body></html>
