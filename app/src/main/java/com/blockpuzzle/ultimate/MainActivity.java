@@ -41,7 +41,7 @@ public class MainActivity extends AppCompatActivity {
         webView.addJavascriptInterface(new UnityAdsBridge(), "AndroidAds");
 
         // 3. Unity Ads initialize karke ads pre-load karein
-        UnityAds.initialize(this, UNITY_GAME_ID, TEST_MODE, new IUnityAdsInitializationListener() {
+        UnityAds.initialize(this, 800490974, ON, new IUnityAdsInitializationListener() {
             @Override
             public void onInitializationComplete() {
                 loadInterstitial();
