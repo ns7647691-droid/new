@@ -19,7 +19,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String UNITY_GAME_ID = "800490974";
     private static final String INTERSTITIAL_ID = "bb2fb6c0-c7ac-42bd-9c72-afafdc74d03b";
     private static final String REWARDED_ID = "bb2fb6c0-c7ac-42bd-9c72-afafdc74d03b";
-    private static final boolean TEST_MODE = false;
+    private static final boolean TEST_MODE = true;
 
     private WebView webView;
 
@@ -41,7 +41,7 @@ public class MainActivity extends AppCompatActivity {
         webView.addJavascriptInterface(new UnityAdsBridge(), "AndroidAds");
 
         // 3. Unity Ads initialize karke ads pre-load karein
-        UnityAds.initialize(this, 800490974, ON, new IUnityAdsInitializationListener() {
+        UnityAds.initialize(this, "800490974", TEST_MODE, new IUnityAdsInitializationListener() {
             @Override
             public void onInitializationComplete() {
                 loadInterstitial();
