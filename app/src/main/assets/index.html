@@ -265,8 +265,8 @@ body[data-theme="jewel"] .spk{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);w
 <script>
 "use strict";
 const KEY="block_puzzle_elite_fixed_v1";
-const defaults={coins:50,best:0,played:0,sound:true,top:[],streak:0,lastDaily:"",diff:1,theme:"neon",unlocked:["neon"],vib:true,eye:false,music:true,xp:0,rwIdx:-1,adAlt:0,gems:5,lines:0,lastReward:"",lastSpin:"",ach:{first:false,s100:false,s500:false,daily:false}};
-function loadSave(){try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(!x)return JSON.parse(JSON.stringify(defaults));return{...defaults,coins:Number.isFinite(x.coins)?Math.max(0,x.coins):100,best:Number.isFinite(x.best)?Math.max(0,x.best):0,played:Number.isFinite(x.played)?Math.max(0,x.played):0,sound:typeof x.sound==="boolean"?x.sound:true,top:Array.isArray(x.top)?x.top.slice(0,5):[],streak:Number.isFinite(x.streak)?x.streak:0,lastDaily:typeof x.lastDaily==="string"?x.lastDaily:"",diff:[0,1,2].includes(x.diff)?x.diff:1,theme:["neon","sunset","forest","jewel","wood"].includes(x.theme)?x.theme:"neon",unlocked:Array.isArray(x.unlocked)?[...new Set([...defaults.unlocked,...x.unlocked])]:defaults.unlocked.slice(),vib:x.vib!==false,eye:x.eye===true,music:x.music!==false,xp:Number.isFinite(x.xp)?Math.max(0,x.xp):0,rwIdx:Number.isInteger(x.rwIdx)?x.rwIdx:-1,adAlt:Number.isInteger(x.adAlt)?x.adAlt:0,gems:Number.isFinite(x.gems)?Math.max(0,x.gems):5,lines:Number.isFinite(x.lines)?x.lines:0,lastReward:typeof x.lastReward==="string"?x.lastReward:"",lastSpin:typeof x.lastSpin==="string"?x.lastSpin:"",ach:{...defaults.ach,...(x.ach||{})}}}catch(e){return JSON.parse(JSON.stringify(defaults))}}
+const defaults={coins:50,best:0,played:0,sound:true,top:[],streak:0,lastDaily:"",diff:1,theme:"neon",unlocked:["neon"],vib:true,eye:false,music:true,xp:0,rwIdx:-1,adAlt:0,freeAt:0,gems:5,lines:0,lastReward:"",lastSpin:"",ach:{first:false,s100:false,s500:false,daily:false}};
+function loadSave(){try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(!x)return JSON.parse(JSON.stringify(defaults));return{...defaults,coins:Number.isFinite(x.coins)?Math.max(0,x.coins):100,best:Number.isFinite(x.best)?Math.max(0,x.best):0,played:Number.isFinite(x.played)?Math.max(0,x.played):0,sound:typeof x.sound==="boolean"?x.sound:true,top:Array.isArray(x.top)?x.top.slice(0,5):[],streak:Number.isFinite(x.streak)?x.streak:0,lastDaily:typeof x.lastDaily==="string"?x.lastDaily:"",diff:[0,1,2].includes(x.diff)?x.diff:1,theme:["neon","sunset","forest","jewel","wood"].includes(x.theme)?x.theme:"neon",unlocked:Array.isArray(x.unlocked)?[...new Set([...defaults.unlocked,...x.unlocked])]:defaults.unlocked.slice(),vib:x.vib!==false,eye:x.eye===true,music:x.music!==false,xp:Number.isFinite(x.xp)?Math.max(0,x.xp):0,rwIdx:Number.isInteger(x.rwIdx)?x.rwIdx:-1,adAlt:Number.isInteger(x.adAlt)?x.adAlt:0,freeAt:Number.isFinite(x.freeAt)?x.freeAt:0,gems:Number.isFinite(x.gems)?Math.max(0,x.gems):5,lines:Number.isFinite(x.lines)?x.lines:0,lastReward:typeof x.lastReward==="string"?x.lastReward:"",lastSpin:typeof x.lastSpin==="string"?x.lastSpin:"",ach:{...defaults.ach,...(x.ach||{})}}}catch(e){return JSON.parse(JSON.stringify(defaults))}}
 let data=loadSave(),mode="classic",grid=[],tray=[],selected=-1,score=0,combo=0,backup=null,timer=null,gameOver=true,seconds=60,dragIndex=null,dragId=null,gameOverDelay=null,audio=null,floatCell=23,fx={pop:new Set(),drop:new Set()};document.body.dataset.theme=data.theme;
 const SHAPES=[
 [[1]],[[1,1]],[[1],[1]],[[1,1],[1,1]],[[1,1,1]],[[1],[1],[1]],[[1,1,1,1]],[[1,1,1,1,1]],[[1,1],[0,1]],[[1,0],[1,1]],[[1,1,1],[0,1,0]],[[1,0,0],[1,1,1]],[[1,1,1],[1,1,1],[1,1,1]],[[1,1,1],[1,1,1]],[[1,1],[1,1],[1,1]],[[1,0,0],[1,0,0],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]],[[1,1],[1,0]],[[0,1],[1,1]],[[1],[1],[1],[1],[1]],[[1,1],[1,0],[1,0]]
@@ -315,12 +315,12 @@ const THEMES=[["neon","🌌 Neon"],["wood","🪵 Wood"],["jewel","💎 Jewel Jun
 function openThemes(){renderThemes();$("themeModal").classList.add("show")}
 function closeThemes(){$("themeModal").classList.remove("show")}
 function renderThemes(){$("themeList").innerHTML=THEMES.map(([k,n])=>{let on=data.theme===k,open=data.unlocked.includes(k);return `<button class="btn" style="margin:0;${on?'border-color:#00eaff':''}" onclick="pickTheme('${k}')">${n} · ${on?'✓ Active':open?'Use':'🔒 Watch ad to unlock'}</button>`}).join("")}
-function pickTheme(k){if(data.unlocked.includes(k)){data.theme=k;document.body.dataset.theme=k;save();renderThemes();return}if(TCOST[k]){if(data.gems<TCOST[k]){toast("⚠️ Need "+TCOST[k]+" 💎 - watch ads for gems");return}data.gems-=TCOST[k];data.unlocked.push(k);data.ach.theme=true;data.theme=k;document.body.dataset.theme=k;save();renderThemes();toast("🎉 Theme unlocked!");return}adTarget=k;closeThemes();if(window.AndroidAds){if(AndroidAds.ready()){AndroidAds.showRewarded();return}toast("\ud83d\udcfa Ad not ready, try again in a moment");adTarget=null;if(k==="__revive")finish(false,"No valid moves remaining!");return}let left=5,b=$("adBtn");b.disabled=true;b.style.opacity=.5;$("adText").textContent="Ad ends in "+left+"s";$("adModal").classList.add("show");clearInterval(adTimer);adTimer=setInterval(()=>{left--;if(left>0){$("adText").textContent="Ad ends in "+left+"s";return}clearInterval(adTimer);adTimer=null;$("adText").textContent="Ad finished ✓";b.disabled=false;b.style.opacity=1},1000)}
+function pickTheme(k){if(noAds()&&k.indexOf("__")===0){freeFlow(k);return}if(data.unlocked.includes(k)){data.theme=k;document.body.dataset.theme=k;save();renderThemes();return}if(TCOST[k]){if(data.gems<TCOST[k]){toast("⚠️ Need "+TCOST[k]+" 💎 - watch ads for gems");return}data.gems-=TCOST[k];data.unlocked.push(k);data.ach.theme=true;data.theme=k;document.body.dataset.theme=k;save();renderThemes();toast("🎉 Theme unlocked!");return}adTarget=k;closeThemes();if(window.AndroidAds&&typeof AndroidAds.ready==="function"&&typeof AndroidAds.showRewarded==="function"){if(AndroidAds.ready()){AndroidAds.showRewarded();return}toast("\ud83d\udcfa Ad not ready, try again in a moment");adTarget=null;if(k==="__revive")finish(false,"No valid moves remaining!");return}let left=5,b=$("adBtn");b.disabled=true;b.style.opacity=.5;$("adText").textContent="Ad ends in "+left+"s";$("adModal").classList.add("show");clearInterval(adTimer);adTimer=setInterval(()=>{left--;if(left>0){$("adText").textContent="Ad ends in "+left+"s";return}clearInterval(adTimer);adTimer=null;$("adText").textContent="Ad finished ✓";b.disabled=false;b.style.opacity=1},1000)}
 function closeAd(){let rv=adTarget==="__revive";clearInterval(adTimer);adTimer=null;adTarget=null;$("adModal").classList.remove("show");if(rv)finish(false,"No valid moves remaining!")}
 function claimAd(){if(!adTarget)return;let k=adTarget;if(k==="__x2"){adTarget=null;closeAd();data.coins+=lastGameReward;$("x2Btn").style.display="none";save();toast("🪙 +"+lastGameReward+" coins!");confetti();return}if(k==="__spin"){adTarget=null;closeAd();data.lastSpin="";save();toast("🎡 Free spin ready!");openSpin();return}if(k==="__revive"){adTarget=null;closeAd();resumeAfterGameOver();return}if(k==="__bonus"){adTarget=null;closeAd();let g=data.adAlt%2===1;if(g)data.gems+=2;else data.coins+=50;data.adAlt++;save();toast(g?"💎 +2 gems!":"🪙 +50 coins!");confetti();return}if(k==="__coins"||k==="__gem"){if(k==="__coins")data.coins+=30;else data.gems+=2;save();closeAd();toast(k==="__coins"?"🪙 +30 coins!":"💎 +2 gems!");return}data.unlocked.push(k);data.ach.theme=true;data.theme=k;document.body.dataset.theme=k;save();closeAd();toast("🎉 Theme unlocked!")}
 function bumpScore(){let s=$("score");s.classList.remove("bump");void s.offsetWidth;s.classList.add("bump")}
-function homeUI2(){[["best","best2"],["played","played2"],["achCount","ach2"],["streak","streak2"]].forEach(([a,b])=>$(b).textContent=$(a).textContent);$("gems").textContent=data.gems;$("played2").textContent="Lv "+lvl();{let n=$("lvName");if(n)n.textContent=LVN[lvl()-1].toUpperCase();let d=$("dailyS");if(d)d.textContent=dailyT()+" Pts"}{let t=$("bonusT"),u=$("bonusS");if(t){t.textContent=data.adAlt%2?"Free Gems":"Free Gold";u.textContent=data.adAlt%2?"+2 💎":"+50 🪙"}}document.body.classList.toggle("eye",!!data.eye);rewardUI()}
-function showInfo(t,h){$("infoTitle").textContent=t;$("infoBody").innerHTML=h;$("infoModal").classList.add("show")}
+function homeUI2(){[["best","best2"],["played","played2"],["achCount","ach2"],["streak","streak2"]].forEach(([a,b])=>$(b).textContent=$(a).textContent);$("gems").textContent=data.gems;$("played2").textContent="Lv "+lvl();{let n=$("lvName");if(n)n.textContent=LVN[lvl()-1].toUpperCase();let d=$("dailyS");if(d)d.textContent=dailyT()+" Pts"}{let t=$("bonusT"),u=$("bonusS");if(t){t.textContent=data.adAlt%2?"Free Gems":"Free Gold";u.textContent=data.adAlt%2?"+2 💎":"+50 🪙"}}bonusUI();document.body.classList.toggle("eye",!!data.eye);rewardUI()}
+function showInfo(t,h){$("infoTitle").textContent=t;$("infoBody").innerHTML=h;if(noAds())$("infoBody").querySelectorAll("button").forEach(b=>{if(/Watch ad/.test(b.textContent))b.remove()});$("infoModal").classList.add("show")}
 function closeInfo(){paused=false;$("infoModal").classList.remove("show");if(reviveOpen){reviveOpen=false;finish(false,"No valid moves remaining!")}}
 function openAch(){showInfo("🏆 Achievements",$("achList").innerHTML)}
 function openLB(){showInfo("📊 Leaderboard",$("topList").innerHTML)}
@@ -433,29 +433,8 @@ let lastXp=0;function lvl(){return Math.floor(Math.sqrt(data.xp/40))+1}
 /* ===== share / rate / privacy / settings ===== */
 function shareGame(){let t="Play Block Puzzle Ultimate - a fun block puzzle game!";if(window.AndroidAds&&AndroidAds.share){AndroidAds.share(t);return}if(navigator.share){navigator.share({title:"Block Puzzle Ultimate",text:t,url:location.href}).catch(()=>{});return}try{navigator.clipboard.writeText(t+" "+location.href);toast("\ud83d\udccb Link copied!")}catch(e){toast("Share is not available here")}}
 function rateGame(){if(window.AndroidAds&&AndroidAds.rate){AndroidAds.rate();return}toast("\u2b50 Rating opens once the app is on Google Play")}
-function showPrivacy() {
-  const privacyUrl = "https://ns7647691-droid.github.io/new/privacy-policy.html";
-
-  showInfo(
-    "🔒 Privacy Policy",
-    `<div class="ptxt2">
-      <b>Your data stays on your phone.</b> Your score, coins and settings are saved only on your device.<br><br>
-      The game shows ads through <b>Unity Ads</b>. Unity Ads may use your device advertising ID to show ads. You can reset or limit it in your phone settings (Ads).<br><br>
-      We do not collect your name, email, location or contacts.<br><br>
-      Full online Privacy Policy:<br>
-      <a href="${privacyUrl}" target="_blank" rel="noopener noreferrer" onclick="return openPrivacyLink(event, '${privacyUrl}')">${privacyUrl}</a>
-    </div>`
-  );
-}
-
-function openPrivacyLink(event, url) {
-  if (window.AndroidAds && typeof window.AndroidAds.openUrl === "function") {
-    if (event) event.preventDefault();
-    window.AndroidAds.openUrl(url);
-    return false;
-  }
-  return true;
-}
+function showPrivacy(){const privacyUrl="https://ns7647691-droid.github.io/new/privacy-policy.html";showInfo("\ud83d\udd12 Privacy Policy",`<div class="ptxt2"><b>Your data stays on your phone.</b> Your score, coins and settings are saved only on your device.<br><br>The game shows ads through <b>Unity Ads</b>. Unity Ads may use your device advertising ID to show ads. You can reset or limit it in your phone settings (Ads).<br><br>We do not collect your name, email, location or contacts.<br><br>Full online Privacy Policy:<br><a href="${privacyUrl}" target="_blank" rel="noopener noreferrer" onclick="return openPrivacyLink(event,'${privacyUrl}')">${privacyUrl}</a></div>`)}
+function openPrivacyLink(event,url){if(window.AndroidAds&&typeof window.AndroidAds.openUrl==="function"){if(event)event.preventDefault();window.AndroidAds.openUrl(url);return false}return true}
 function openSettings(){let row=(t,sub,k,fn)=>`<div class="srow"><span>${t}<small>${sub}</small></span><button class="tg ${k?'on':''}" onclick="${fn}">${k?'ON':'OFF'}</button></div>`;
 showInfo("\u2699\ufe0f Settings",
  `<div class="shd">GAME</div>`+
@@ -494,20 +473,17 @@ function reviveGem(){if(data.gems<2){toast("⚠️ Need 2 gems");return}resumeAf
 function offerRevive(){if(gameOver)return;finish(false,"No valid moves remaining!")}
 /* shiny logo sparkles */
 document.querySelectorAll(".logo2").forEach(l=>{[["6%","8%","0s"],["88%","20%",".5s"],["12%","60%","1s"],["82%","68%","1.4s"]].forEach(a=>{let i=document.createElement("i");i.className="spkl";i.textContent="✦";i.style.cssText="left:"+a[0]+";top:"+a[1]+";animation-delay:"+a[2];l.appendChild(i)})});
+/* ===== ad-free mode (Java bridge says adsEnabled()=false): rewards come from play, gems and a timed free reward ===== */
+function noAds(){return !!(window.AndroidAds&&AndroidAds.adsEnabled&&!AndroidAds.adsEnabled())}
+if(noAds()){TCOST.sunset=15;TCOST.forest=15}
+function freeLeft(){return Math.max(0,(data.freeAt||0)-Date.now())}
+function freeFlow(k){if(k==="__bonus"||k==="__gem"||k==="__coins"){let left=freeLeft();if(left>0){let m=Math.ceil(left/60000);toast("\u23f3 Next free reward in "+(m>=60?Math.floor(m/60)+"h "+m%60+"m":m+" min"));return}let g=data.adAlt%2===1;if(g)data.gems+=2;else data.coins+=50;data.adAlt++;data.freeAt=Date.now()+2*3600*1000;save();toast(g?"\ud83d\udc8e +2 gems!":"\ud83e\ude99 +50 coins!");confetti();bonusUI()}}
+function bonusUI(){let t=$("bonusT"),u=$("bonusS");if(!t||!noAds())return;t.textContent="Free Reward";let l=freeLeft();if(l<=0)u.textContent="Claim now!";else{let q=Math.ceil(l/1000),pd=x=>String(x).padStart(2,"0");u.textContent=pd(Math.floor(q/3600))+":"+pd(Math.floor(q%3600/60))+":"+pd(q%60)}}
+setInterval(()=>{if(noAds()&&$("home").classList.contains("active"))bonusUI()},1000);
 window.onAdResult=function(ok){if(!adTarget)return;if(ok)claimAd();else{toast("\u26a0\ufe0f Watch the full ad to get the reward");closeAd()}};
-function finish(won,msg){if(gameOver)return;gameOver=true;snapFinish=JSON.parse(JSON.stringify(data));clearSave();clearTimers();cancelDrag();data.played++;let nb=score>data.best&&score>0;data.best=Math.max(data.best,score);if(nb||won)confetti();let xg=Math.round(score/8)+(won?50:0)+10,l0=lvl();data.xp+=xg;let l1=lvl();lastXp=xg;if(l1>l0){let cg=0,gg=0;for(let L=l0+1;L<=l1;L++){cg+=Math.min(100,20+5*L);if(L%5===0)gg+=3}data.coins+=cg;data.gems+=gg;setTimeout(()=>popText("⬆️ LEVEL UP!",LVN[l1-1]+" · +"+cg+" 🪙"+(gg?" +"+gg+" 💎":""),.3),800)}let reward=Math.min(100,Math.max(5,Math.round(score*.05*[.8,1,1.5][data.diff])));data.coins+=reward;addTop();lastGameReward=reward;{let xb=$("x2Btn");xb.style.display="block";xb.textContent="📺 Watch ad: +"+reward+" 🪙 more"}data.ach.first=true;if(score>=100)data.ach.s100=true;if(score>=500)data.ach.s500=true;if(score>=3000)data.ach.s1000=true;if(data.played>=10)data.ach.play10=true;if(won&&mode==="daily"){data.ach.daily=true;updateStreak()}save();sound(won?980:180,"triangle",.2);$("resultTitle").textContent=won?"🎉 VICTORY!":"🏁 GAME OVER";$("resultScore").textContent=score+" Pts";$("resultMsg").textContent=msg+(won&&mode==="daily"?" 🔥 Streak "+data.streak+".":"")+" · +"+lastXp+" XP (+"+reward+" Coins earned 🪙)";{let canRv=!won&&mode!=="time"&&!revived&&/No valid moves/.test(msg);$("rvBtn").style.display=canRv?"block":"none";$("rvGemBtn").style.display=canRv?"block":"none"}$("modal").classList.add("show")}
-"show")}
-window.onRewardEarned = function () {
-  if (adTarget) {
-    claimAd();
-  }
-};
-
-const _origFinish = finish;
-finish = function (won, msg) {
-  _origFinish(won, msg);
-  maybeInter(() => {});
-};
-
+window.onRewardEarned=function(){if(adTarget)claimAd()};
+window.onAdClosed=function(){if(adTarget){toast("\u26a0\ufe0f Watch the full ad to get the reward");closeAd()}};
+window.onAdFailed=function(){if(adTarget){toast("\ud83d\udcfa Ad not available, try again later");let rv=adTarget==="__revive";adTarget=null;$("adModal").classList.remove("show");if(rv)finish(false,"No valid moves remaining!")}};
+function finish(won,msg){if(gameOver)return;gameOver=true;snapFinish=JSON.parse(JSON.stringify(data));clearSave();clearTimers();cancelDrag();data.played++;let nb=score>data.best&&score>0;data.best=Math.max(data.best,score);if(nb||won)confetti();let xg=Math.round(score/8)+(won?50:0)+10,l0=lvl();data.xp+=xg;let l1=lvl();lastXp=xg;if(l1>l0){let cg=0,gg=0;for(let L=l0+1;L<=l1;L++){cg+=Math.min(100,20+5*L);if(L%5===0)gg+=3}data.coins+=cg;data.gems+=gg;setTimeout(()=>popText("⬆️ LEVEL UP!",LVN[l1-1]+" · +"+cg+" 🪙"+(gg?" +"+gg+" 💎":""),.3),800)}let reward=Math.min(100,Math.max(5,Math.round(score*.05*[.8,1,1.5][data.diff])));data.coins+=reward;addTop();lastGameReward=reward;{let xb=$("x2Btn");xb.style.display=noAds()?"none":"block";xb.textContent="📺 Watch ad: +"+reward+" 🪙 more"}data.ach.first=true;if(score>=100)data.ach.s100=true;if(score>=500)data.ach.s500=true;if(score>=3000)data.ach.s1000=true;if(data.played>=10)data.ach.play10=true;if(won&&mode==="daily"){data.ach.daily=true;updateStreak()}save();sound(won?980:180,"triangle",.2);$("resultTitle").textContent=won?"🎉 VICTORY!":"🏁 GAME OVER";$("resultScore").textContent=score+" Pts";$("resultMsg").textContent=msg+(won&&mode==="daily"?" 🔥 Streak "+data.streak+".":"")+" · +"+lastXp+" XP (+"+reward+" Coins earned 🪙)";{let canRv=!won&&mode!=="time"&&!revived&&/No valid moves/.test(msg);$("rvBtn").style.display=canRv&&!noAds()?"block":"none";$("rvGemBtn").style.display=canRv?"block":"none"}$("modal").classList.add("show");maybeInter(()=>{})}
 homeUI();
 </script></body></html>
