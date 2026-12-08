@@ -1,6 +1,7 @@
 package com.blockpuzzle.ultimate;
 
 import android.annotation.SuppressLint;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
@@ -15,13 +16,15 @@ import com.unity3d.ads.UnityAdsShowOptions;
 
 public class MainActivity extends AppCompatActivity {
 
-    // 1. Yahan apni asli Unity Game ID aur Placement IDs daalein
+    // Live release ke waqt TEST_MODE ko false karein
     private static final String UNITY_GAME_ID = "800490974";
     private static final String INTERSTITIAL_ID = "bb2fb6c0-c7ac-42bd-9c72-afafdc74d03b";
     private static final String REWARDED_ID = "bb2fb6c0-c7ac-42bd-9c72-afafdc74d03b";
     private static final boolean TEST_MODE = true;
 
     private WebView webView;
+    private boolean isInterstitialLoaded = false;
+    private boolean isRewardedLoaded = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -30,6 +33,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         webView = findViewById(R.id.activity_main_webview);
+        webView.setBackgroundColor(Color.parseColor("#0b0f19"));
         webView.setWebViewClient(new MyWebViewClient());
 
         WebSettings settings = webView.getSettings();
@@ -37,11 +41,13 @@ public class MainActivity extends AppCompatActivity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
 
-        // 2. HTML/JS game se ads trigger karne ke liye bridge jodein
         webView.addJavascriptInterface(new UnityAdsBridge(), "AndroidAds");
 
-        // 3. Unity Ads initialize karke ads pre-load karein
-        UnityAds.initialize(this, "800490974", TEST_MODE, new IUnityAdsInitializationListener() {
+        if (savedInstanceState == null) {
+            webView.loadUrl("file:///android_asset/index.html");
+        }
+
+        UnityAds.initialize(this, UNITY_GAME_ID, TEST_MODE, new IUnityAdsInitializationListener() {
             @Override
             public void onInitializationComplete() {
                 loadInterstitial();
@@ -52,10 +58,6 @@ public class MainActivity extends AppCompatActivity {
             public void onInitializationFailed(UnityAds.UnityAdsInitializationError error, String message) {
             }
         });
-
-        if (savedInstanceState == null) {
-            webView.loadUrl("file:///android_asset/index.html");
-        }
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -71,74 +73,98 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadInterstitial() {
+        isInterstitialLoaded = false;
         UnityAds.load(INTERSTITIAL_ID, new IUnityAdsLoadListener() {
             @Override
             public void onUnityAdsAdLoaded(String placementId) {
+                isInterstitialLoaded = true;
             }
 
             @Override
             public void onUnityAdsFailedToLoad(String placementId, UnityAds.UnityAdsLoadError error, String message) {
+                isInterstitialLoaded = false;
             }
         });
     }
 
     private void loadRewarded() {
+        isRewardedLoaded = false;
         UnityAds.load(REWARDED_ID, new IUnityAdsLoadListener() {
             @Override
             public void onUnityAdsAdLoaded(String placementId) {
+                isRewardedLoaded = true;
             }
 
             @Override
             public void onUnityAdsFailedToLoad(String placementId, UnityAds.UnityAdsLoadError error, String message) {
+                isRewardedLoaded = false;
             }
         });
     }
 
     public void showInterstitialAd() {
-        runOnUiThread(() -> UnityAds.show(this, INTERSTITIAL_ID, new UnityAdsShowOptions(), new IUnityAdsShowListener() {
-            @Override
-            public void onUnityAdsShowFailure(String placementId, UnityAds.UnityAdsShowError error, String message) {
+        runOnUiThread(() -> {
+            if (!isInterstitialLoaded) {
                 loadInterstitial();
+                return;
             }
+            UnityAds.show(this, INTERSTITIAL_ID, new UnityAdsShowOptions(), new IUnityAdsShowListener() {
+                @Override
+                public void onUnityAdsShowFailure(String placementId, UnityAds.UnityAdsShowError error, String message) {
+                    isInterstitialLoaded = false;
+                    loadInterstitial();
+                }
 
-            @Override
-            public void onUnityAdsShowStart(String placementId) {
-            }
+                @Override
+                public void onUnityAdsShowStart(String placementId) {
+                    isInterstitialLoaded = false;
+                }
 
-            @Override
-            public void onUnityAdsShowClick(String placementId) {
-            }
+                @Override
+                public void onUnityAdsShowClick(String placementId) {
+                }
 
-            @Override
-            public void onUnityAdsShowComplete(String placementId, UnityAds.UnityAdsShowCompletionState state) {
-                loadInterstitial();
-            }
-        }));
+                @Override
+                public void onUnityAdsShowComplete(String placementId, UnityAds.UnityAdsShowCompletionState state) {
+                    isInterstitialLoaded = false;
+                    loadInterstitial();
+                }
+            });
+        });
     }
 
     public void showRewardedAd() {
-        runOnUiThread(() -> UnityAds.show(this, REWARDED_ID, new UnityAdsShowOptions(), new IUnityAdsShowListener() {
-            @Override
-            public void onUnityAdsShowFailure(String placementId, UnityAds.UnityAdsShowError error, String message) {
+        runOnUiThread(() -> {
+            if (!isRewardedLoaded) {
                 loadRewarded();
+                return;
             }
-
-            @Override
-            public void onUnityAdsShowStart(String placementId) {
-            }
-
-            @Override
-            public void onUnityAdsShowClick(String placementId) {
-            }
-
-            @Override
-            public void onUnityAdsShowComplete(String placementId, UnityAds.UnityAdsShowCompletionState state) {
-                if (state == UnityAds.UnityAdsShowCompletionState.COMPLETED) {
-                    webView.post(() -> webView.evaluateJavascript("if(window.onRewardEarned){window.onRewardEarned();}", null));
+            UnityAds.show(this, REWARDED_ID, new UnityAdsShowOptions(), new IUnityAdsShowListener() {
+                @Override
+                public void onUnityAdsShowFailure(String placementId, UnityAds.UnityAdsShowError error, String message) {
+                    isRewardedLoaded = false;
+                    loadRewarded();
                 }
-                loadRewarded();
-            }
-        }));
+
+                @Override
+                public void onUnityAdsShowStart(String placementId) {
+                    isRewardedLoaded = false;
+                }
+
+                @Override
+                public void onUnityAdsShowClick(String placementId) {
+                }
+
+                @Override
+                public void onUnityAdsShowComplete(String placementId, UnityAds.UnityAdsShowCompletionState state) {
+                    isRewardedLoaded = false;
+                    if (state == UnityAds.UnityAdsShowCompletionState.COMPLETED) {
+                        webView.post(() -> webView.evaluateJavascript("if(window.onRewardEarned){window.onRewardEarned();}", null));
+                    }
+                    loadRewarded();
+                }
+            });
+        });
     }
 
     private class UnityAdsBridge {
@@ -150,6 +176,21 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void showRewarded() {
             showRewardedAd();
+        }
+
+        @JavascriptInterface
+        public boolean ready() {
+            return isRewardedLoaded || isInterstitialLoaded;
+        }
+
+        @JavascriptInterface
+        public boolean interReady() {
+            return isInterstitialLoaded;
+        }
+
+        @JavascriptInterface
+        public boolean adsEnabled() {
+            return true;
         }
     }
 }
