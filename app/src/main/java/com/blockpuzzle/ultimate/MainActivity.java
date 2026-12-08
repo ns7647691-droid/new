@@ -23,8 +23,8 @@ public class MainActivity extends AppCompatActivity {
 
     // Live release ke waqt TEST_MODE ko false karein
     private static final String UNITY_GAME_ID = "800490974";
-    private static final String INTERSTITIAL_ID = "bb2fb6c0-c7ac-42bd-9c72-afafdc74d03b";
-    private static final String REWARDED_ID = "bb2fb6c0-c7ac-42bd-9c72-afafdc74d03b";
+    private static final String INTERSTITIAL_ID = "BP_Interstitial_Android";
+    private static final String REWARDED_ID = "BP_Rewarded_Android";
     private static final boolean TEST_MODE = true;
 
     private WebView webView;
