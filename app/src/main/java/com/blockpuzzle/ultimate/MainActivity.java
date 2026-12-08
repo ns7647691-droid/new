@@ -1,8 +1,13 @@
 package com.blockpuzzle.ultimate;
 
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -33,13 +38,14 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         webView = findViewById(R.id.activity_main_webview);
-        webView.setBackgroundColor(Color.parseColor("#0b0f19"));
+        webView.setBackgroundColor(Color.parseColor("#0a0630"));
         webView.setWebViewClient(new MyWebViewClient());
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
 
         webView.addJavascriptInterface(new UnityAdsBridge(), "AndroidAds");
 
@@ -56,20 +62,33 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onInitializationFailed(UnityAds.UnityAdsInitializationError error, String message) {
+                isInterstitialLoaded = false;
+                isRewardedLoaded = false;
             }
         });
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (webView != null && webView.canGoBack()) {
-                    webView.goBack();
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                        "if(typeof window.onBack==='function'){window.onBack();}else{window.history.back();}",
+                        null
+                    );
                 } else {
                     setEnabled(false);
                     getOnBackPressedDispatcher().onBackPressed();
                 }
             }
         });
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (webView != null) {
+            webView.evaluateJavascript("if(typeof window.onAppPause==='function'){window.onAppPause();}", null);
+        }
     }
 
     private void loadInterstitial() {
@@ -102,10 +121,23 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void notifyInterDone() {
+        if (webView != null) {
+            webView.post(() -> webView.evaluateJavascript("if(typeof window.onInterDone==='function'){window.onInterDone();}", null));
+        }
+    }
+
+    private void notifyAdFailed() {
+        if (webView != null) {
+            webView.post(() -> webView.evaluateJavascript("if(typeof window.onAdFailed==='function'){window.onAdFailed();}", null));
+        }
+    }
+
     public void showInterstitialAd() {
         runOnUiThread(() -> {
             if (!isInterstitialLoaded) {
                 loadInterstitial();
+                notifyInterDone();
                 return;
             }
             UnityAds.show(this, INTERSTITIAL_ID, new UnityAdsShowOptions(), new IUnityAdsShowListener() {
@@ -113,6 +145,7 @@ public class MainActivity extends AppCompatActivity {
                 public void onUnityAdsShowFailure(String placementId, UnityAds.UnityAdsShowError error, String message) {
                     isInterstitialLoaded = false;
                     loadInterstitial();
+                    notifyInterDone();
                 }
 
                 @Override
@@ -128,6 +161,7 @@ public class MainActivity extends AppCompatActivity {
                 public void onUnityAdsShowComplete(String placementId, UnityAds.UnityAdsShowCompletionState state) {
                     isInterstitialLoaded = false;
                     loadInterstitial();
+                    notifyInterDone();
                 }
             });
         });
@@ -137,6 +171,7 @@ public class MainActivity extends AppCompatActivity {
         runOnUiThread(() -> {
             if (!isRewardedLoaded) {
                 loadRewarded();
+                notifyAdFailed();
                 return;
             }
             UnityAds.show(this, REWARDED_ID, new UnityAdsShowOptions(), new IUnityAdsShowListener() {
@@ -144,6 +179,7 @@ public class MainActivity extends AppCompatActivity {
                 public void onUnityAdsShowFailure(String placementId, UnityAds.UnityAdsShowError error, String message) {
                     isRewardedLoaded = false;
                     loadRewarded();
+                    notifyAdFailed();
                 }
 
                 @Override
@@ -158,16 +194,35 @@ public class MainActivity extends AppCompatActivity {
                 @Override
                 public void onUnityAdsShowComplete(String placementId, UnityAds.UnityAdsShowCompletionState state) {
                     isRewardedLoaded = false;
-                    if (state == UnityAds.UnityAdsShowCompletionState.COMPLETED) {
-                        webView.post(() -> webView.evaluateJavascript("if(window.onRewardEarned){window.onRewardEarned();}", null));
-                    }
                     loadRewarded();
+                    if (state == UnityAds.UnityAdsShowCompletionState.COMPLETED) {
+                        if (webView != null) {
+                            webView.post(() -> webView.evaluateJavascript("if(typeof window.onRewardEarned==='function'){window.onRewardEarned();}", null));
+                        }
+                    } else {
+                        notifyAdFailed();
+                    }
                 }
             });
         });
     }
 
     private class UnityAdsBridge {
+        @JavascriptInterface
+        public boolean adsEnabled() {
+            return true;
+        }
+
+        @JavascriptInterface
+        public boolean ready() {
+            return isRewardedLoaded;
+        }
+
+        @JavascriptInterface
+        public boolean interReady() {
+            return isInterstitialLoaded;
+        }
+
         @JavascriptInterface
         public void showInterstitial() {
             showInterstitialAd();
@@ -179,18 +234,43 @@ public class MainActivity extends AppCompatActivity {
         }
 
         @JavascriptInterface
-        public boolean ready() {
-            return isRewardedLoaded || isInterstitialLoaded;
+        public void vibrate(int ms) {
+            try {
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v != null && v.hasVibrator()) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        v.vibrate(VibrationEffect.createOneShot(Math.max(10, ms), VibrationEffect.DEFAULT_AMPLITUDE));
+                    } else {
+                        v.vibrate(Math.max(10, ms));
+                    }
+                }
+            } catch (Exception ignored) {
+            }
         }
 
         @JavascriptInterface
-        public boolean interReady() {
-            return isInterstitialLoaded;
+        public void share(String text) {
+            try {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(i, "Share"));
+            } catch (Exception ignored) {
+            }
         }
 
         @JavascriptInterface
-        public boolean adsEnabled() {
-            return true;
+        public void openUrl(String url) {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                startActivity(i);
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public void exitApp() {
+            runOnUiThread(() -> finishAffinity());
         }
     }
 }
