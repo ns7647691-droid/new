@@ -11,6 +11,7 @@ import android.os.Vibrator;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import com.unity3d.ads.IUnityAdsInitializationListener;
@@ -22,20 +23,30 @@ import com.unity3d.ads.UnityAdsShowOptions;
 public class MainActivity extends AppCompatActivity {
 
     // Live release ke waqt TEST_MODE ko false karein
+    // GAME ID: Unity Dashboard > Project Settings > Game IDs > Android wali ID (aksar 7 digit)
     private static final String UNITY_GAME_ID = "800490974";
+    // PLACEMENT IDs: Dashboard > Monetization > Placements/Ad Units me jo EXACT naam ho (capital/small letter bhi same)
+    // Default naam: Interstitial_Android aur Rewarded_Android
     private static final String INTERSTITIAL_ID = "BP_Interstitial_Android";
     private static final String REWARDED_ID = "BP_Rewarded_Android";
     private static final boolean TEST_MODE = true;
 
     private WebView webView;
-    private boolean isInterstitialLoaded = false;
-    private boolean isRewardedLoaded = false;
+    private volatile boolean isInterstitialLoaded = false;
+    private volatile boolean isRewardedLoaded = false;
+
+    // TEST_MODE me ad ki sahi/galat halat screen par chhota message dikhata hai
+    private void debug(final String msg) {
+        if (!TEST_MODE) return;
+        runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        getWindow().getDecorView().setBackgroundColor(Color.parseColor("#0a0630"));
 
         webView = findViewById(R.id.activity_main_webview);
         webView.setBackgroundColor(Color.parseColor("#0a0630"));
@@ -56,6 +67,7 @@ public class MainActivity extends AppCompatActivity {
         UnityAds.initialize(this, UNITY_GAME_ID, TEST_MODE, new IUnityAdsInitializationListener() {
             @Override
             public void onInitializationComplete() {
+                debug("Unity Ads: init OK");
                 loadInterstitial();
                 loadRewarded();
             }
@@ -64,6 +76,7 @@ public class MainActivity extends AppCompatActivity {
             public void onInitializationFailed(UnityAds.UnityAdsInitializationError error, String message) {
                 isInterstitialLoaded = false;
                 isRewardedLoaded = false;
+                debug("Unity init FAILED: " + error + " | " + message);
             }
         });
 
@@ -97,16 +110,13 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onUnityAdsAdLoaded(String placementId) {
                 isInterstitialLoaded = true;
+                debug("Interstitial ready: " + placementId);
             }
 
             @Override
             public void onUnityAdsFailedToLoad(String placementId, UnityAds.UnityAdsLoadError error, String message) {
                 isInterstitialLoaded = false;
-                  runOnUiThread(() ->
-        android.widget.Toast.makeText(MainActivity.this,
-            "Interstitial: " + error + " | " + message,
-            android.widget.Toast.LENGTH_LONG).show()
-    );
+                debug("Interstitial load FAILED [" + placementId + "]: " + error + " | " + message);
             }
         });
     }
@@ -117,11 +127,13 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onUnityAdsAdLoaded(String placementId) {
                 isRewardedLoaded = true;
+                debug("Rewarded ready: " + placementId);
             }
 
             @Override
             public void onUnityAdsFailedToLoad(String placementId, UnityAds.UnityAdsLoadError error, String message) {
                 isRewardedLoaded = false;
+                debug("Rewarded load FAILED [" + placementId + "]: " + error + " | " + message);
             }
         });
     }
@@ -149,6 +161,7 @@ public class MainActivity extends AppCompatActivity {
                 @Override
                 public void onUnityAdsShowFailure(String placementId, UnityAds.UnityAdsShowError error, String message) {
                     isInterstitialLoaded = false;
+                    debug("Interstitial show FAILED: " + error + " | " + message);
                     loadInterstitial();
                     notifyInterDone();
                 }
@@ -175,6 +188,7 @@ public class MainActivity extends AppCompatActivity {
     public void showRewardedAd() {
         runOnUiThread(() -> {
             if (!isRewardedLoaded) {
+                debug("Rewarded abhi load nahi hua. Dobara load kar raha hun...");
                 loadRewarded();
                 notifyAdFailed();
                 return;
@@ -183,11 +197,7 @@ public class MainActivity extends AppCompatActivity {
                 @Override
                 public void onUnityAdsShowFailure(String placementId, UnityAds.UnityAdsShowError error, String message) {
                     isRewardedLoaded = false;
-                     runOnUiThread(() ->
-    android.widget.Toast.makeText(MainActivity.this,
-        "Rewarded: " + error + " | " + message,
-        android.widget.Toast.LENGTH_LONG).show()
-);
+                    debug("Rewarded show FAILED: " + error + " | " + message);
                     loadRewarded();
                     notifyAdFailed();
                 }
@@ -204,7 +214,6 @@ public class MainActivity extends AppCompatActivity {
                 @Override
                 public void onUnityAdsShowComplete(String placementId, UnityAds.UnityAdsShowCompletionState state) {
                     isRewardedLoaded = false;
-                    
                     loadRewarded();
                     if (state == UnityAds.UnityAdsShowCompletionState.COMPLETED) {
                         if (webView != null) {
