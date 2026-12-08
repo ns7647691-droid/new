@@ -102,6 +102,11 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onUnityAdsFailedToLoad(String placementId, UnityAds.UnityAdsLoadError error, String message) {
                 isInterstitialLoaded = false;
+                  runOnUiThread(() ->
+        android.widget.Toast.makeText(MainActivity.this,
+            "Interstitial: " + error + " | " + message,
+            android.widget.Toast.LENGTH_LONG).show()
+    );
             }
         });
     }
@@ -178,6 +183,11 @@ public class MainActivity extends AppCompatActivity {
                 @Override
                 public void onUnityAdsShowFailure(String placementId, UnityAds.UnityAdsShowError error, String message) {
                     isRewardedLoaded = false;
+                     runOnUiThread(() ->
+    android.widget.Toast.makeText(MainActivity.this,
+        "Rewarded: " + error + " | " + message,
+        android.widget.Toast.LENGTH_LONG).show()
+);
                     loadRewarded();
                     notifyAdFailed();
                 }
@@ -194,6 +204,7 @@ public class MainActivity extends AppCompatActivity {
                 @Override
                 public void onUnityAdsShowComplete(String placementId, UnityAds.UnityAdsShowCompletionState state) {
                     isRewardedLoaded = false;
+                    
                     loadRewarded();
                     if (state == UnityAds.UnityAdsShowCompletionState.COMPLETED) {
                         if (webView != null) {
