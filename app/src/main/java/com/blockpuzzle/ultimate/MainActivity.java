@@ -6,6 +6,8 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.webkit.JavascriptInterface;
@@ -23,10 +25,7 @@ import com.unity3d.ads.UnityAdsShowOptions;
 public class MainActivity extends AppCompatActivity {
 
     // Live release ke waqt TEST_MODE ko false karein
-    // GAME ID: Unity Dashboard > Project Settings > Game IDs > Android wali ID (aksar 7 digit)
     private static final String UNITY_GAME_ID = "800490974";
-    // PLACEMENT IDs: Dashboard > Monetization > Placements/Ad Units me jo EXACT naam ho (capital/small letter bhi same)
-    // Default naam: Interstitial_Android aur Rewarded_Android
     private static final String INTERSTITIAL_ID = "BP_Interstitial_Android";
     private static final String REWARDED_ID = "BP_Rewarded_Android";
     private static final boolean TEST_MODE = true;
@@ -34,8 +33,8 @@ public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private volatile boolean isInterstitialLoaded = false;
     private volatile boolean isRewardedLoaded = false;
+    private final Handler retryHandler = new Handler(Looper.getMainLooper());
 
-    // TEST_MODE me ad ki sahi/galat halat screen par chhota message dikhata hai
     private void debug(final String msg) {
         if (!TEST_MODE) return;
         runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
@@ -117,6 +116,7 @@ public class MainActivity extends AppCompatActivity {
             public void onUnityAdsFailedToLoad(String placementId, UnityAds.UnityAdsLoadError error, String message) {
                 isInterstitialLoaded = false;
                 debug("Interstitial load FAILED [" + placementId + "]: " + error + " | " + message);
+                retryHandler.postDelayed(() -> loadInterstitial(), 5000);
             }
         });
     }
@@ -134,6 +134,7 @@ public class MainActivity extends AppCompatActivity {
             public void onUnityAdsFailedToLoad(String placementId, UnityAds.UnityAdsLoadError error, String message) {
                 isRewardedLoaded = false;
                 debug("Rewarded load FAILED [" + placementId + "]: " + error + " | " + message);
+                retryHandler.postDelayed(() -> loadRewarded(), 5000);
             }
         });
     }
