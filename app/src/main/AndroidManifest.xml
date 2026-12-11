@@ -11,6 +11,10 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true">
 
+        <meta-data
+            android:name="com.startapp.sdk.APPLICATION_ID"
+            android:value="YOUR_STARTIO_APP_ID" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -23,4 +27,3 @@
     </application>
 
 </manifest>
-
