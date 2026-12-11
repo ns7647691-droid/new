@@ -20,14 +20,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.startapp.sdk.adsbase.Ad;
 import com.startapp.sdk.adsbase.StartAppAd;
 import com.startapp.sdk.adsbase.StartAppSDK;
-import com.startapp.sdk.adsbase.VideoListener;
 import com.startapp.sdk.adsbase.adlisteners.AdDisplayListener;
 import com.startapp.sdk.adsbase.adlisteners.AdEventListener;
 
 public class MainActivity extends AppCompatActivity {
 
-    // Apna Start.io App ID yahan daalein; live release se pehle TEST_MODE = false karein
-    private static final String STARTIO_APP_ID = "211624384";
+    // Live release se pehle TEST_MODE = false karein
+    private static final String STARTIO_APP_ID = "181183411";
     private static final boolean TEST_MODE = true;
 
     private WebView webView;
@@ -65,17 +64,15 @@ public class MainActivity extends AppCompatActivity {
             webView.loadUrl("file:///android_asset/index.html");
         }
 
-        // Start.io SDK initialize karein
         StartAppSDK.initParams(this, STARTIO_APP_ID)
                 .setReturnAdsEnabled(false)
                 .setCallback(() -> {
+                    StartAppSDK.setTestAdsEnabled(TEST_MODE);
                     debug("Start.io: init OK");
                     loadInterstitial();
                     loadRewarded();
                 })
                 .init();
-
-        StartAppSDK.setTestAdsEnabled(TEST_MODE);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -96,13 +93,23 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        StartAppAd.onResume();
+        if (interstitialAd != null) {
+            interstitialAd.onResume();
+        }
+        if (rewardedAd != null) {
+            rewardedAd.onResume();
+        }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        StartAppAd.onPause();
+        if (interstitialAd != null) {
+            interstitialAd.onPause();
+        }
+        if (rewardedAd != null) {
+            rewardedAd.onPause();
+        }
         if (webView != null) {
             webView.evaluateJavascript("if(typeof window.onAppPause==='function'){window.onAppPause();}", null);
         }
