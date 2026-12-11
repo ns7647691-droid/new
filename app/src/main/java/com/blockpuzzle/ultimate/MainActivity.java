@@ -96,13 +96,13 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        StartAppAd.onResume(this);
+        StartAppAd.onResume();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        StartAppAd.onPause(this);
+        StartAppAd.onPause();
         if (webView != null) {
             webView.evaluateJavascript("if(typeof window.onAppPause==='function'){window.onAppPause();}", null);
         }
