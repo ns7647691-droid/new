@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace 'com.blockpuzzle.ultimate'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId "com.blockpuzzle.ultimate"
