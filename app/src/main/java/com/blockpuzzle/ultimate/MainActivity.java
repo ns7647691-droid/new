@@ -27,7 +27,7 @@ import com.startapp.sdk.adsbase.adlisteners.AdEventListener;
 public class MainActivity extends AppCompatActivity {
 
     // Apna Start.io App ID yahan daalein; live release se pehle TEST_MODE = false karein
-    private static final String STARTIO_APP_ID = "YOUR_STARTIO_APP_ID";
+    private static final String STARTIO_APP_ID = "211624384";
     private static final boolean TEST_MODE = true;
 
     private WebView webView;
