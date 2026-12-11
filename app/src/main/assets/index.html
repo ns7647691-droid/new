@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta charset="utf-8"><meta name="color-scheme" content="dark"><style>html,body{background:#080d20;margin:0}</style><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#080d20"><title>Block Puzzle Elite Pro</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -44,8 +44,8 @@ h1{font-size:23px;margin-bottom:7px}.desc{font-size:12px;color:#9aabc4;line-heig
 .bump{animation:bump .3s}@keyframes bump{50%{transform:scale(1.3);color:#fbbf24}}
 .diff{display:flex;gap:6px;margin-bottom:10px}.diff button{flex:1;padding:9px 4px;border-radius:12px;font-size:11px;background:#182440;border:1px solid #ffffff12}.diff button.on{background:linear-gradient(135deg,#00ddeb,#7544e8)}
 .stats{grid-template-columns:repeat(4,1fr)}.top{display:flex;justify-content:space-between;background:#18213b;border-radius:10px;padding:9px 10px;margin-top:8px;font-size:12px}
-body{overscroll-behavior:none;touch-action:manipulation}.shell{min-height:100dvh}
-#board{width:max(220px,min(100%,390px,calc(100dvh - 400px)))}
+body{overscroll-behavior:none;touch-action:manipulation}.shell{min-height:var(--vh,100vh)}
+#board{width:max(220px,min(100%,390px,calc(var(--vh,100vh) - 400px)))}
 button{font-family:inherit}
 #home{position:relative}.topbar{display:flex;gap:6px;align-items:center}
 .tb{height:40px;border-radius:20px;background:#12163f;border:2px solid #7c4dff88;display:flex;align-items:center;gap:5px;padding:0 6px 0 10px;font-weight:900;font-size:13px;flex:1;min-width:0}.tb .plus{margin-left:auto;width:24px;height:24px;border-radius:50%;background:#22c55e;font-size:16px;line-height:22px}
@@ -71,19 +71,19 @@ button{font-family:inherit}
 @media(max-height:720px){.header{padding:7px 12px}.hud{padding:6px 10px}.shell{gap:8px;padding:8px}}
 .cell{background:#141d38;box-shadow:inset 0 2px 4px #000a,inset 0 -1px 0 #ffffff0d}
 .board-wrap{background:linear-gradient(145deg,#161f40,#0b1128)}#board{background:linear-gradient(#0a0f24,#060917);border:2px solid #00eaff55;box-shadow:0 0 24px #00eaff33,inset 0 0 18px #000a}
-.shell{padding:8px}.board-wrap{padding:4px}#board{width:max(240px,min(100%,calc(100dvh - 375px)))}.tray{height:80px}#board{width:max(240px,min(100%,calc(100dvh - 340px - var(--adh,0px))))}
+.shell{padding:8px}.board-wrap{padding:4px}#board{width:max(240px,min(100%,calc(var(--vh,100vh) - 375px)))}.tray{height:80px}#board{width:max(240px,min(100%,calc(var(--vh,100vh) - 340px - var(--adh,0px))))}
 .board-wrap{padding:6px;border:3px solid transparent;border-radius:22px;background:linear-gradient(#0b1128,#0b1128) padding-box,linear-gradient(135deg,#00eaff,#8b5cf6,#ec4899,#fbbf24) border-box;animation:bglow 4s ease-in-out infinite}
 @keyframes bglow{0%,100%{box-shadow:0 0 14px #00eaff55,0 6px 18px #0008}50%{box-shadow:0 0 30px #ec489977,0 6px 18px #0008}}
 #board{background:radial-gradient(circle at 50% 35%,#18235a,#060917 80%);border:2px solid #ffffff18;border-radius:16px;box-shadow:inset 0 0 22px #000b}
-.fl{display:none}#home.active{min-height:calc(100dvh - 16px);justify-content:space-between}
+.fl{display:none}#home.active{min-height:calc(var(--vh,100vh) - 16px);justify-content:space-between}
 .board-wrap{animation:none;background:linear-gradient(#101830,#101830) padding-box,linear-gradient(135deg,#4b6a9b,#6a5a9f) border-box;box-shadow:0 4px 14px #0006}#board{background:#0c1226;box-shadow:inset 0 0 14px #000a}
 @keyframes pop{0%{background:#ffffff55;transform:scale(1.12)}100%{transform:scale(1)}}.shake{animation:none}@keyframes bump{50%{transform:scale(1.1)}}
-#game.active{min-height:calc(100dvh - 76px);justify-content:space-between}
+#game.active{min-height:calc(var(--vh,100vh) - 76px);justify-content:space-between}
 @media(min-height:800px){.tray{height:104px}.tools .btn{padding:12px 2px}}
 .cell{border-radius:8px}.mini-cell{border-radius:5px}
 @keyframes drop{0%{transform:scale(.85);opacity:.6}100%{transform:scale(1);opacity:1}}.drop{animation:drop .18s ease-out}
 .cell{border-radius:9px}.mini-cell{border-radius:6px}
-.board-wrap{border:2px solid transparent;background:linear-gradient(#101830,#101830) padding-box,linear-gradient(135deg,#34456e,#473f78) border-box;box-shadow:0 3px 10px #0005}#board{border:1px solid #ffffff0d}.board-wrap{padding:3px}#board{width:max(240px,min(100%,calc(100dvh - 340px - var(--adh,0px))));gap:2px;padding:3px}
+.board-wrap{border:2px solid transparent;background:linear-gradient(#101830,#101830) padding-box,linear-gradient(135deg,#34456e,#473f78) border-box;box-shadow:0 3px 10px #0005}#board{border:1px solid #ffffff0d}.board-wrap{padding:3px}#board{width:max(240px,min(100%,calc(var(--vh,100vh) - 340px - var(--adh,0px))));gap:2px;padding:3px}
 .cell,.mini-cell{border-radius:27%}.tray{height:116px}.mini{--ms:clamp(14px,4.2vw,18px);gap:3px}
 #floater{left:0;top:0;will-change:transform}#floater .mini{gap:2px}
 .cell{border-radius:6px}.mini-cell{border-radius:5px}
@@ -118,7 +118,7 @@ body[data-theme="wood"] .cell.c-red,body[data-theme="wood"] .mini-cell.c-red{--h
 #floater{display:block;visibility:hidden;transform:translate3d(-999px,-999px,0)}
 
 /* ===== home: fits any screen height + premium look ===== */
-#home.active{height:calc(100dvh - 16px);min-height:0;justify-content:space-between;gap:clamp(5px,1.2vh,12px);overflow-y:auto;scrollbar-width:none}#home.active::-webkit-scrollbar{display:none}
+#home.active{height:calc(var(--vh,100vh) - 16px);min-height:0;justify-content:space-between;gap:clamp(5px,1.2vh,12px);overflow-y:auto;scrollbar-width:none}#home.active::-webkit-scrollbar{display:none}
 .t1,.t2{font-size:clamp(34px,min(15vw,8vh),66px)}
 .rib{margin-top:2px;padding:2px 20px;font-size:clamp(13px,2.2vh,18px)}
 .tag{margin-top:clamp(2px,.8vh,8px);font-size:clamp(10px,1.6vh,12px)}
@@ -165,7 +165,7 @@ body.adph .adslot{display:flex}body.adph{--adh:58px}#game .adslot{margin-top:6px
 #home.active>*{flex-shrink:0}
 .t1,.t2{font-size:clamp(32px,min(14vw,7.2vh),64px)}
 @media(max-height:780px){.tag{display:none}}
-#game.active{height:calc(100dvh - 12px);min-height:0;justify-content:flex-start;gap:8px}
+#game.active{height:calc(var(--vh,100vh) - 12px);min-height:0;justify-content:flex-start;gap:8px}
 #game.active>*{flex:none}
 #game.active>.board-wrap{flex:1 1 0;min-height:140px;display:flex;align-items:center;justify-content:center;container-type:size;padding:6px;max-height:calc(100vw - 8px)}
 #game.active{justify-content:space-between}
@@ -225,6 +225,15 @@ body[data-theme="jewel"] .spk{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);w
 .rib::after{content:"";position:absolute;top:0;left:0;width:35%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-160%) skewX(-20deg);animation:shine2 3.2s ease-in-out infinite}
 .spkl{position:absolute;color:#fff7c2;font-style:normal;font-size:16px;text-shadow:0 0 8px #ffd84a;animation:tw 1.8s ease-in-out infinite;pointer-events:none}
 @keyframes tw{0%,100%{opacity:.15;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(45deg)}}
+
+/* ===== safe-area fix: frame = visible height, insets are padding inside it (no more cut-off bottom) ===== */
+:root{--vh:100vh}
+html,body{height:var(--vh);overflow:hidden}
+body{padding:0!important;min-height:0!important}
+.shell{height:var(--vh);min-height:0!important;padding-top:calc(8px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(8px + max(env(safe-area-inset-bottom,0px),8px))!important}
+.ingame .shell{padding-top:calc(6px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(6px + max(env(safe-area-inset-bottom,0px),8px))!important}
+#home.active,#game.active{height:auto!important;min-height:0!important;flex:1 1 0}
+#toast{top:calc(17px + env(safe-area-inset-top,0px))}
 </style></head><body class="onhome">
 <div id="loading"><div class="logo2"><div class="t1">BLOCK</div><div class="t2">PUZZLE</div><div class="rib">ULTIMATE</div></div><div class="ld-gems"><i class="mini-cell c-blue"></i><i class="mini-cell c-purple"></i><i class="mini-cell c-pink"></i><i class="mini-cell c-green"></i><i class="mini-cell c-amber"></i><i class="mini-cell c-red"></i></div><div class="ld-bar"><b id="ldBar"></b></div><div class="ld-txt" id="ldTxt">Loading… 0%</div><div class="ld-tip" id="ldTip"></div></div>
 <div id="toast"></div><div id="floater"></div>
@@ -264,6 +273,7 @@ body[data-theme="jewel"] .spk{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);w
 <div class="modal" id="modal"><div class="modal-box"><h2 id="resultTitle" style="color:#00eaff">GAME OVER</h2><div id="resultScore" style="font-size:35px;font-weight:950">0 Pts</div><p id="resultMsg" style="font-size:12px;color:#9aabc4"></p><button class="btn" id="rvBtn" style="margin:0;display:none;background:linear-gradient(#22c55e,#15803d)" onclick="pickTheme('__revive')">📺 Watch ad: Revive</button><button class="btn" id="rvGemBtn" style="margin:0;display:none" onclick="reviveGem()">💎 Revive · 2 gems</button><button class="btn" id="x2Btn" style="margin:0;display:none" onclick="pickTheme('__x2')">📺 Watch ad: double coins</button><button class="btn play" style="margin:0" onclick="maybeInter(()=>startGame(mode))">PLAY AGAIN</button><button class="btn" style="margin:0" onclick="maybeInter(goHome)">MAIN MENU</button></div></div>
 <script>
 "use strict";
+function setVh(){document.documentElement.style.setProperty("--vh",window.innerHeight+"px")}setVh();window.addEventListener("resize",setVh);window.addEventListener("orientationchange",setVh);
 const KEY="block_puzzle_elite_fixed_v1";
 const defaults={coins:50,best:0,played:0,sound:true,top:[],streak:0,lastDaily:"",diff:1,theme:"neon",unlocked:["neon"],vib:true,eye:false,music:true,xp:0,rwIdx:-1,adAlt:0,freeAt:0,gems:5,lines:0,lastReward:"",lastSpin:"",ach:{first:false,s100:false,s500:false,daily:false}};
 function loadSave(){try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(!x)return JSON.parse(JSON.stringify(defaults));return{...defaults,coins:Number.isFinite(x.coins)?Math.max(0,x.coins):100,best:Number.isFinite(x.best)?Math.max(0,x.best):0,played:Number.isFinite(x.played)?Math.max(0,x.played):0,sound:typeof x.sound==="boolean"?x.sound:true,top:Array.isArray(x.top)?x.top.slice(0,5):[],streak:Number.isFinite(x.streak)?x.streak:0,lastDaily:typeof x.lastDaily==="string"?x.lastDaily:"",diff:[0,1,2].includes(x.diff)?x.diff:1,theme:["neon","sunset","forest","jewel","wood"].includes(x.theme)?x.theme:"neon",unlocked:Array.isArray(x.unlocked)?[...new Set([...defaults.unlocked,...x.unlocked])]:defaults.unlocked.slice(),vib:x.vib!==false,eye:x.eye===true,music:x.music!==false,xp:Number.isFinite(x.xp)?Math.max(0,x.xp):0,rwIdx:Number.isInteger(x.rwIdx)?x.rwIdx:-1,adAlt:Number.isInteger(x.adAlt)?x.adAlt:0,freeAt:Number.isFinite(x.freeAt)?x.freeAt:0,gems:Number.isFinite(x.gems)?Math.max(0,x.gems):5,lines:Number.isFinite(x.lines)?x.lines:0,lastReward:typeof x.lastReward==="string"?x.lastReward:"",lastSpin:typeof x.lastSpin==="string"?x.lastSpin:"",ach:{...defaults.ach,...(x.ach||{})}}}catch(e){return JSON.parse(JSON.stringify(defaults))}}
@@ -433,7 +443,7 @@ let lastXp=0;function lvl(){return Math.floor(Math.sqrt(data.xp/40))+1}
 /* ===== share / rate / privacy / settings ===== */
 function shareGame(){let t="Play Block Puzzle Ultimate - a fun block puzzle game!";if(window.AndroidAds&&AndroidAds.share){AndroidAds.share(t);return}if(navigator.share){navigator.share({title:"Block Puzzle Ultimate",text:t,url:location.href}).catch(()=>{});return}try{navigator.clipboard.writeText(t+" "+location.href);toast("\ud83d\udccb Link copied!")}catch(e){toast("Share is not available here")}}
 function rateGame(){if(window.AndroidAds&&AndroidAds.rate){AndroidAds.rate();return}toast("\u2b50 Rating opens once the app is on Google Play")}
-function showPrivacy(){const privacyUrl="https://ns7647691-droid.github.io/new/privacy-policy.html";showInfo("\ud83d\udd12 Privacy Policy",`<div class="ptxt2"><b>Your data stays on your phone.</b> Your score, coins and settings are saved only on your device.<br><br>The game shows ads through <b>Unity Ads</b>. Unity Ads may use your device advertising ID to show ads. You can reset or limit it in your phone settings (Ads).<br><br>We do not collect your name, email, location or contacts.<br><br>Full online Privacy Policy:<br><a href="${privacyUrl}" target="_blank" rel="noopener noreferrer" onclick="return openPrivacyLink(event,'${privacyUrl}')">${privacyUrl}</a></div>`)}
+function showPrivacy(){const privacyUrl="https://ns7647691-droid.github.io/new/privacy-policy.html";showInfo("\ud83d\udd12 Privacy Policy",`<div class="ptxt2"><b>Your data stays on your phone.</b> Your score, coins and settings are saved only on your device.<br><br>The game shows ads through <b>Start.io</b>. Start.io may use your device advertising ID, IP address and app usage to show and measure ads. You can reset or limit the advertising ID in your phone settings (Ads). Start.io policy: <a href="https://www.start.io/policy/privacy-policy/" target="_blank" rel="noopener noreferrer" onclick="return openPrivacyLink(event,'https://www.start.io/policy/privacy-policy/')">start.io/policy/privacy-policy</a>.<br><br>We do not collect your name, email, location or contacts.<br><br>Full online Privacy Policy:<br><a href="${privacyUrl}" target="_blank" rel="noopener noreferrer" onclick="return openPrivacyLink(event,'${privacyUrl}')">${privacyUrl}</a></div>`)}
 function openPrivacyLink(event,url){if(window.AndroidAds&&typeof window.AndroidAds.openUrl==="function"){if(event)event.preventDefault();window.AndroidAds.openUrl(url);return false}return true}
 function openSettings(){let row=(t,sub,k,fn)=>`<div class="srow"><span>${t}<small>${sub}</small></span><button class="tg ${k?'on':''}" onclick="${fn}">${k?'ON':'OFF'}</button></div>`;
 showInfo("\u2699\ufe0f Settings",
