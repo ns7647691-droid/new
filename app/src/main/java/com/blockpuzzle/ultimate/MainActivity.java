@@ -32,7 +32,7 @@ public class MainActivity extends AppCompatActivity {
 
     // Live release se pehle TEST_MODE = false karein
     private static final String STARTIO_APP_ID = "181183411";
-    private static final boolean TEST_MODE = true;
+    private static final boolean TEST_MODE = false;
 
     // Ad load retry: 5s, 10s, 20s, 40s, 60s... aur 6 fail ke baad ruk jata hai.
     // Net band ho to retry hota hi nahi; net wapas aate hi ek baar load hota hai.
