@@ -27,7 +27,7 @@ public class MainActivity extends AppCompatActivity {
 
     // Live release se pehle TEST_MODE = false karein
     private static final String STARTIO_APP_ID = "181183411";
-    private static final boolean TEST_MODE = true;
+    private static final boolean TEST_MODE = false;
 
     private WebView webView;
     private StartAppAd interstitialAd;
